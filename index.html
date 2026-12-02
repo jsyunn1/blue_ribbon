@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>국내 여행 수첩</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 다정하고 정돈된 개인 여행 수첩
+   IDEA: 지역별 탭이 붙은 손바닥 여행 수첩
+   PICTURE: 지역·세부지역으로 묶인 장소 카드 목록 자체
+   COLOUR/TYPE: 바다빛 청록 띠 + 종이색 바탕 + 감빛 강조, 도현 제목 + 본고딕 본문
+   LAYOUT: 상단 띠(제목·검색·추가) → 필터 칩 → 묶음 목록, 모바일 한 열 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f4ee,#12171a);--paper:light-dark(#ffffff,#1b2226);--ink:light-dark(#1d2329,#e8ece9);
+--mute:light-dark(#66707a,#9aa6a8);--line:light-dark(#e6e0d5,#2b3539);--band:light-dark(#0e5a6b,#0b3f4b);
+--accent:#e4572e;--chip:light-dark(#efe9de,#232c31);
+--c-trip:light-dark(#1f7a8c,#5cc2d4);--c-food:light-dark(#d9480f,#ff8a5c);--c-cafe:light-dark(#8a5a3b,#d6a27c);
+--c-stay:light-dark(#4c5fd5,#9aa8ff);--c-act:light-dark(#b0417a,#ef8fbe)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header{background:var(--band);color:#fff;padding:20px max(4vw,16px) 18px}
+.top{max-width:880px;margin:0 auto}
+.title{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{font:400 clamp(30px,7vw,42px)/1.05 "Do Hyeon",sans-serif;margin:0;letter-spacing:.5px}
+.sub{font-size:14px;opacity:.85;margin-top:6px}
+.icon-btn{min-width:44px;height:44px;border-radius:12px;border:1px solid #ffffff55;background:#ffffff1a;color:#fff;font-size:20px}
+.searchrow{display:flex;gap:8px;margin-top:16px}
+.searchrow input{flex:1;height:48px;border:0;border-radius:14px;padding:0 16px;font-size:16px;background:#fff;color:#1d2329}
+.add{height:48px;padding:0 18px;border:0;border-radius:14px;background:var(--accent);color:#fff;font-weight:700;white-space:nowrap}
+main{max-width:880px;margin:0 auto;padding:0 max(4vw,16px) 60px}
+.filters{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 8px;border-bottom:1px solid var(--line)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:3px 2px 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid transparent;background:var(--chip);font-size:15px;white-space:nowrap}
+.chip small{opacity:.65;margin-left:3px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip.cat[aria-pressed=true]{background:var(--cc);color:#fff}
+.regsel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:8px}
+.regsel select{display:block;width:100%;margin-top:3px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--paper);padding:0 10px;font-size:16px;font-weight:500;color:var(--ink)}
+.regsel select.on{border:2px solid var(--band);background:light-dark(#e7f2f4,#14323a)}
+.result{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute);margin:0 0 6px}
+.result b{color:var(--ink);font-size:15px}
+.result button{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:none;font-size:13px}
+.row2{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.seg{display:flex;background:var(--chip);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;min-height:38px;padding:0 12px;border-radius:9px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--paper);font-weight:700;box-shadow:0 1px 3px #0002}
+select.sort{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--paper);padding:0 10px;font-size:15px}
+.group{margin-top:22px}
+.ghead{display:flex;align-items:baseline;gap:8px;margin:0 0 10px;font:400 22px/1.2 "Do Hyeon",sans-serif}
+.ghead span{font:500 13px "Noto Sans KR";color:var(--mute)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:10px}
+.card{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px 12px 20px;text-align:left;width:100%;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--cc)}
+.card .open{all:unset;display:block;cursor:pointer;width:100%}
+.meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.badge{font-size:12px;font-weight:700;color:#fff;background:var(--cc);padding:2px 8px;border-radius:8px}
+.st{font-size:12px;padding:2px 8px;border-radius:8px;border:1px solid var(--line);color:var(--mute)}
+.st.done{border-color:var(--accent);color:var(--accent)}
+.flag{font-size:12px;color:var(--mute)}
+.name{font-size:18px;font-weight:700;margin:2px 0}
+.line{font-size:14px;color:var(--mute);margin:2px 0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.stars{color:var(--accent);letter-spacing:1px;font-size:14px}
+.cfoot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px}
+.map{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:10px;background:#03c75a;color:#fff;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
+.tags{font-size:13px;color:var(--c-trip)}
+.empty{text-align:center;padding:56px 16px;color:var(--mute)}
+.empty b{display:block;font:400 26px "Do Hyeon";color:var(--ink);margin-bottom:6px}
+dialog{border:0;padding:0;border-radius:20px 20px 0 0;width:100%;max-width:640px;max-height:92vh;margin:auto auto 0;background:var(--paper);color:var(--ink)}
+@media(min-width:700px){dialog{border-radius:20px;margin:auto}}
+dialog::backdrop{background:#0008}
+.sheet{padding:20px 20px 24px;overflow-y:auto;max-height:92vh}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.shead h2{font:400 26px/1.15 "Do Hyeon";margin:0}
+.x{min-width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:none;font-size:20px}
+.fg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.fg .full{grid-column:1/-1}
+label{display:block;font-size:13px;color:var(--mute);font-weight:500}
+label input,label select,label textarea{display:block;width:100%;margin-top:4px;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;font-size:16px}
+textarea{resize:vertical;min-height:80px}
+.req{color:var(--accent)}
+.rate{display:flex;gap:2px;margin-top:4px}
+.rate button{width:44px;height:44px;border:0;background:none;font-size:26px;color:var(--line)}
+.rate button.on{color:var(--accent)}
+.btns{display:flex;gap:8px;margin-top:18px}
+.btn{flex:1;min-height:50px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-weight:700}
+.btn.pri{background:var(--band);color:#fff;border:0}
+.btn.del{color:#c92a2a}
+.btn.danger{background:#c92a2a;color:#fff;border:0}
+dl{margin:0;display:grid;grid-template-columns:7em minmax(0,1fr);gap:8px 10px;font-size:15px}
+dt{color:var(--mute)}dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.confirm{margin-top:14px;padding:12px;border-radius:12px;background:light-dark(#fff0ee,#3a1d1d);font-size:15px}
+.menu a,.menu button.item{display:flex;align-items:center;width:100%;min-height:52px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:0 4px;font-size:16px;color:inherit;text-decoration:none}
+.hint{font-size:13px;color:var(--mute);margin:10px 0 0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+#toast.show{opacity:1;transform:translateX(-50%)}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="top">
+  <div class="title">
+    <div><h1>국내 여행 수첩</h1><div class="sub" id="summary"></div></div>
+    <button class="icon-btn" id="menuBtn" aria-label="백업 메뉴">⋯</button>
+  </div>
+  <div class="searchrow">
+    <input id="q" type="search" placeholder="이름·메모·태그 검색" aria-label="검색">
+    <button class="add" id="addBtn">+ 추가</button>
+  </div>
+</div></header>
+
+<main>
+  <div class="filters">
+    <div class="regsel">
+      <label>지역<select id="regionSel" aria-label="지역 선택"></select></label>
+      <label>세부지역<select id="subSel" aria-label="세부지역 선택"></select></label>
+    </div>
+    <div class="result" id="result"></div>
+    <div class="chips" id="catChips" aria-label="카테고리 필터"></div>
+    <div class="row2">
+      <div class="seg" id="statusSeg">
+        <button data-s="all">전체</button><button data-s="want">가보고 싶음</button><button data-s="done">다녀옴</button>
+      </div>
+      <select class="sort" id="sort" aria-label="정렬">
+        <option value="recent">최근 추가순</option><option value="name">이름순</option><option value="rating">별점순</option>
+      </select>
+    </div>
+  </div>
+  <div id="list"></div>
+</main>
+
+<dialog id="dlg"><div class="sheet" id="sheet"></div></dialog>
+<input type="file" id="fileIn" accept=".json,application/json" hidden>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const KEY='trip-notebook-v1',FKEY='trip-notebook-filters';
+const REGIONS=['서울','부산','대구','인천','광주','대전','울산','세종','경기','강원','충북','충남','전북','전남','경북','경남','제주'];
+const CATS=[{k:'여행지',c:'--c-trip'},{k:'맛집',c:'--c-food'},{k:'카페',c:'--c-cafe'},{k:'숙소',c:'--c-stay'},{k:'체험·놀거리',c:'--c-act'}];
+const catVar=k=>(CATS.find(c=>c.k===k)||CATS[0]).c;
+const SEED=[
+ {id:'seed-sihaon',name:'시하온',region:'울산',sub:'울주',cat:'카페',addr:'울산 울주군 상북면 등억천전로 143',menu:'자몽소르베리프레셔, 참라떼, 배차, 베이클(크로와상+베이글)',hours:'평일 11:00~20:00, 주말 10:00~20:00 (라스트오더 19:30)',closed:'연중무휴(하우스웨딩·대관 시 임시휴무, 인스타그램 공지)',parking:'가능(약 70대)',pet:'',kid:'적합',memo:'계절마다 분위기가 바뀌는 대형 베이커리카페, 가족 방문에 좋음',tags:['베이커리카페','가족'],status:'want',rating:0,visited:'',created:2},
+ {id:'seed-cafemeok',name:'카페먹',region:'울산',sub:'울주',cat:'카페',addr:'울산 울주군 상북면',menu:'시나몬롤(블루베리크림치즈·애플·오레오·티라미슈, 5,800원~)',hours:'라스트오더 19:30',closed:'',parking:'',pet:'가능',kid:'',memo:'조경수 농장 부지를 바꾼 자연 속 대형 베이커리카페, 뷰가 좋음, 늦게 가면 빵이 소진되니 점심 무렵 방문 추천',tags:['베이커리카페','뷰맛집'],status:'want',rating:0,visited:'',created:1}
+];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+let items=[],mem={},dl=null;
+try{if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(x=>{dl=x},()=>{})}catch(e){}
+try{const raw=localStorage.getItem(KEY);items=raw?JSON.parse(raw):SEED.slice();if(!raw)localStorage.setItem(KEY,JSON.stringify(items))}catch(e){items=SEED.slice()}
+let F={q:'',region:'전체',sub:'전체',cat:'전체',status:'all',sort:'recent'};
+try{Object.assign(F,JSON.parse(localStorage.getItem(FKEY)||'{}'));F.q=''}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){toast('저장 공간에 쓸 수 없어요')}};
+const saveF=()=>{try{localStorage.setItem(FKEY,JSON.stringify({region:F.region,sub:F.sub,cat:F.cat,status:F.status,sort:F.sort}))}catch(e){}};
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2000)};
+const stars=r=>r?'★'.repeat(r)+'☆'.repeat(5-r):'';
+const mapUrl=n=>'https://map.naver.com/p/search/'+encodeURIComponent(n);
+
+function match(it){
+  if(F.region!=='전체'&&it.region!==F.region)return false;
+  if(F.sub!=='전체'&&it.sub!==F.sub)return false;
+  if(F.cat!=='전체'&&it.cat!==F.cat)return false;
+  if(F.status!=='all'&&it.status!==F.status)return false;
+  if(F.q){const q=F.q.toLowerCase();const hay=[it.name,it.memo,(it.tags||[]).join(' '),it.sub,it.menu].join(' ').toLowerCase();if(!hay.includes(q))return false}
+  return true;
+}
+function sorter(a,b){
+  if(F.sort==='name')return a.name.localeCompare(b.name,'ko');
+  if(F.sort==='rating')return (b.rating||0)-(a.rating||0)||a.name.localeCompare(b.name,'ko');
+  return (b.created||0)-(a.created||0);
+}
+function render(){
+  const done=items.filter(i=>i.status==='done').length;
+  $('summary').textContent=`저장 ${items.length}곳 · 다녀옴 ${done}곳`;
+  const rc={};items.forEach(i=>rc[i.region]=(rc[i.region]||0)+1);
+  const rs=$('regionSel');
+  rs.innerHTML=`<option value="전체">전체 지역 (${items.length})</option>`+
+    REGIONS.filter(r=>rc[r]).map(r=>`<option value="${r}">${r} (${rc[r]})</option>`).join('')+
+    (REGIONS.some(r=>!rc[r])?`<optgroup label="아직 저장한 곳 없음">${REGIONS.filter(r=>!rc[r]).map(r=>`<option value="${r}">${r} (0)</option>`).join('')}</optgroup>`:'');
+  rs.value=F.region;rs.classList.toggle('on',F.region!=='전체');
+  const inReg=items.filter(i=>F.region==='전체'||i.region===F.region);
+  const sc={};inReg.forEach(i=>{if(i.sub)sc[i.sub]=(sc[i.sub]||0)+1});
+  const subs=Object.keys(sc).sort((a,b)=>a.localeCompare(b,'ko'));
+  if(F.sub!=='전체'&&!sc[F.sub])F.sub='전체';
+  const ss=$('subSel');
+  ss.innerHTML=`<option value="전체">${F.region==='전체'?'지역을 먼저 선택':'전체 ('+inReg.length+')'}</option>`+subs.map(s=>`<option value="${esc(s)}">${esc(s)} (${sc[s]})</option>`).join('');
+  ss.disabled=F.region==='전체'||!subs.length;ss.value=F.sub;ss.classList.toggle('on',F.sub!=='전체');
+  const base=inReg.filter(i=>F.sub==='전체'||i.sub===F.sub);
+  $('catChips').innerHTML=`<button class="chip" data-c="전체" aria-pressed="${F.cat==='전체'}">모든 분류</button>`+
+    CATS.map(c=>{const n=base.filter(i=>i.cat===c.k).length;return `<button class="chip cat" style="--cc:var(${c.c})" data-c="${c.k}" aria-pressed="${F.cat===c.k}">${c.k}<small>${n}</small></button>`}).join('');
+  document.querySelectorAll('#statusSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===F.status));
+  $('sort').value=F.sort;
+  const list=items.filter(match);
+  const where=F.region==='전체'?'전체 지역':F.region+(F.sub!=='전체'?' › '+F.sub:'');
+  const filtered=F.region!=='전체'||F.cat!=='전체'||F.status!=='all'||F.q;
+  $('result').innerHTML=`<span><b>${esc(where)}</b> · ${list.length}곳</span>${filtered?'<button data-reset>필터 초기화</button>':''}`;
+  if(F.region!=='전체'&&!rc[F.region]){$('list').innerHTML=`<div class="empty"><b>${esc(F.region)}에는 아직 저장한 곳이 없어요</b>‘+ 추가’를 누르면 ${esc(F.region)} 지역으로 바로 기록할 수 있어요.</div>`;return}
+  if(!items.length){$('list').innerHTML=`<div class="empty"><b>아직 저장한 곳이 없어요</b>가보고 싶은 여행지나 맛집을 ‘+ 추가’로 기록해 보세요.</div>`;return}
+  if(!list.length){$('list').innerHTML=`<div class="empty"><b>조건에 맞는 곳이 없어요</b>검색어나 필터를 바꿔 보세요.</div>`;return}
+  const groups={};list.forEach(i=>{const k=i.region+'|'+(i.sub||'');(groups[k]=groups[k]||[]).push(i)});
+  const keys=Object.keys(groups).sort((a,b)=>{const[ra,sa]=a.split('|'),[rb,sb]=b.split('|');return REGIONS.indexOf(ra)-REGIONS.indexOf(rb)||sa.localeCompare(sb,'ko')});
+  $('list').innerHTML=keys.map(k=>{const[r,s]=k.split('|');const g=groups[k].sort(sorter);
+    return `<section class="group"><h2 class="ghead">${esc(r)}${s?' · '+esc(s):''}<span>${g.length}곳</span></h2><div class="cards">${g.map(card).join('')}</div></section>`}).join('');
+}
+function card(i){
+  const flags=[i.pet==='가능'?'반려견 OK':'',i.kid==='적합'?'아이와 함께':''].filter(Boolean).join(' · ');
+  return `<article class="card" style="--cc:var(${catVar(i.cat)})">
+   <button class="open" data-open="${esc(i.id)}">
+    <div class="meta"><span class="badge">${esc(i.cat)}</span><span class="st ${i.status==='done'?'done':''}">${i.status==='done'?'다녀옴':'가보고 싶음'}</span>${flags?`<span class="flag">${esc(flags)}</span>`:''}</div>
+    <div class="name">${esc(i.name)}</div>
+    ${i.menu?`<p class="line">${esc(i.menu)}</p>`:''}
+    ${i.memo?`<p class="line">${esc(i.memo)}</p>`:''}
+   </button>
+   <div class="cfoot"><span>${i.rating?`<span class="stars">${stars(i.rating)}</span>`:''}${(i.tags||[]).length?` <span class="tags">${i.tags.map(t=>'#'+esc(t)).join(' ')}</span>`:''}</span>
+   <a class="map" href="${mapUrl(i.name)}" target="_blank" rel="noopener">네이버지도에서 보기</a></div>
+  </article>`;
+}
+const dlg=$('dlg'),sheet=$('sheet');
+const openDlg=()=>{if(!dlg.open)dlg.showModal();sheet.scrollTop=0};
+const head=t=>`<div class="shead"><h2>${t}</h2><button class="x" data-close aria-label="닫기">✕</button></div>`;
+function detail(id){
+  const i=items.find(x=>x.id===id);if(!i)return;
+  const rows=[['지역',i.region+(i.sub?' > '+i.sub:'')],['카테고리',i.cat],['상태',i.status==='done'?'다녀옴':'가보고 싶음'],['별점',stars(i.rating)],['방문일',i.visited],['주소',i.addr],['대표메뉴/볼거리',i.menu],['영업시간',i.hours],['휴무',i.closed],['주차',i.parking],['반려견 동반',i.pet],['아이 동반',i.kid],['메모',i.memo],['태그',(i.tags||[]).map(t=>'#'+t).join(' ')]].filter(r=>r[1]);
+  sheet.innerHTML=head(esc(i.name))+`<dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
+   <p style="margin:16px 0 0"><a class="map" href="${mapUrl(i.name)}" target="_blank" rel="noopener">네이버지도에서 보기</a></p>
+   <div class="btns"><button class="btn del" data-askdel="${esc(i.id)}">삭제</button><button class="btn pri" data-edit="${esc(i.id)}">수정</button></div><div id="cfm"></div>`;
+  openDlg();
+}
+function form(id){
+  const i=id?items.find(x=>x.id===id):{region:F.region!=='전체'?F.region:'',sub:F.sub!=='전체'?F.sub:'',cat:F.cat!=='전체'?F.cat:'여행지',status:'want',rating:0,tags:[]};
+  mem.rating=i.rating||0;
+  const opt=(arr,v)=>arr.map(a=>`<option ${a===v?'selected':''}>${a}</option>`).join('');
+  sheet.innerHTML=head(id?'장소 수정':'장소 추가')+`<form id="f" class="fg" data-id="${esc(id||'')}" novalidate>
+   <label class="full">이름 <span class="req">*</span><input name="name" required value="${esc(i.name)}" autocomplete="off"></label>
+   <label>지역 <span class="req">*</span><select name="region" required><option value="">선택</option>${opt(REGIONS,i.region)}</select></label>
+   <label>세부지역(시·군·구)<input name="sub" value="${esc(i.sub)}" placeholder="예: 울주"></label>
+   <label>카테고리<select name="cat">${opt(CATS.map(c=>c.k),i.cat)}</select></label>
+   <label>상태<select name="status"><option value="want" ${i.status!=='done'?'selected':''}>가보고 싶음</option><option value="done" ${i.status==='done'?'selected':''}>다녀옴</option></select></label>
+   <div class="full" id="doneBox" ${i.status==='done'?'':'hidden'}>
+     <label>별점</label><div class="rate" id="rate">${[1,2,3,4,5].map(n=>`<button type="button" data-rate="${n}" aria-label="${n}점">★</button>`).join('')}</div>
+     <label style="margin-top:8px">방문일<input type="date" name="visited" value="${esc(i.visited)}"></label>
+   </div>
+   <label class="full">주소<input name="addr" value="${esc(i.addr)}"></label>
+   <label class="full">대표메뉴/볼거리<input name="menu" value="${esc(i.menu)}"></label>
+   <label class="full">영업시간<input name="hours" value="${esc(i.hours)}"></label>
+   <label>휴무<input name="closed" value="${esc(i.closed)}"></label>
+   <label>주차<input name="parking" value="${esc(i.parking)}"></label>
+   <label>반려견 동반<select name="pet">${opt(['','가능','불가'],i.pet)}</select></label>
+   <label>아이 동반<select name="kid">${opt(['','적합','보통','어려움'],i.kid)}</select></label>
+   <label class="full">메모<textarea name="memo">${esc(i.memo)}</textarea></label>
+   <label class="full">태그(쉼표로 구분)<input name="tags" value="${esc((i.tags||[]).join(', '))}" placeholder="예: 뷰맛집, 데이트"></label>
+   <div class="btns full"><button type="button" class="btn" data-close>취소</button><button class="btn pri" type="submit">저장</button></div>
+  </form>`;
+  paintRate();openDlg();
+}
+function paintRate(){document.querySelectorAll('#rate button').forEach(b=>b.classList.toggle('on',+b.dataset.rate<=mem.rating))}
+function submit(f){
+  const d=Object.fromEntries(new FormData(f));
+  if(!d.name.trim()){toast('이름을 입력해 주세요');f.name.focus();return}
+  if(!d.region){toast('지역을 선택해 주세요');f.region.focus();return}
+  const id=f.dataset.id;
+  const rec={name:d.name.trim(),region:d.region,sub:d.sub.trim(),cat:d.cat,addr:d.addr.trim(),menu:d.menu.trim(),hours:d.hours.trim(),closed:d.closed.trim(),parking:d.parking.trim(),pet:d.pet,kid:d.kid,memo:d.memo.trim(),
+    tags:d.tags.split(',').map(t=>t.trim().replace(/^#/,'')).filter(Boolean),status:d.status,rating:d.status==='done'?mem.rating:0,visited:d.status==='done'?(d.visited||''):''};
+  if(id){const x=items.find(x=>x.id===id);Object.assign(x,rec);toast('수정했어요')}
+  else{items.push({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now(),...rec});toast('추가했어요')}
+  save();dlg.close();render();
+}
+function menu(){
+  sheet.innerHTML=head('백업·이동')+`<div class="menu">
+   <button class="item" data-act="export">JSON 파일로 내보내기</button>
+   <button class="item" data-act="copy">JSON 복사하기</button>
+   <button class="item" data-act="import">JSON 파일 가져오기</button>
+   <button class="item" data-act="paste">JSON 붙여넣어 가져오기</button></div>
+   <p class="hint">가져오기는 기존 목록에 합쳐지며, 같은 장소(같은 ID)는 새 내용으로 바뀝니다. 데이터는 이 브라우저에만 저장되니 가끔 내보내기로 백업해 두세요.</p><div id="pasteBox"></div>`;
+  openDlg();
+}
+function importData(text){
+  let arr;try{arr=JSON.parse(text)}catch(e){toast('JSON 형식이 아니에요');return}
+  if(arr&&Array.isArray(arr.items))arr=arr.items;
+  if(!Array.isArray(arr)){toast('목록 형식이 아니에요');return}
+  let n=0;
+  arr.forEach(o=>{if(!o||typeof o!=='object'||!o.name)return;
+    const rec={id:String(o.id||('p'+Date.now().toString(36)+n)),name:String(o.name),region:REGIONS.includes(o.region)?o.region:'서울',sub:String(o.sub||''),cat:CATS.some(c=>c.k===o.cat)?o.cat:'여행지',
+      addr:String(o.addr||''),menu:String(o.menu||''),hours:String(o.hours||''),closed:String(o.closed||''),parking:String(o.parking||''),pet:String(o.pet||''),kid:String(o.kid||''),memo:String(o.memo||''),
+      tags:Array.isArray(o.tags)?o.tags.map(String):[],status:o.status==='done'?'done':'want',rating:Math.max(0,Math.min(5,+o.rating||0)),visited:String(o.visited||''),created:+o.created||Date.now()};
+    const ix=items.findIndex(x=>x.id===rec.id);if(ix>=0)items[ix]=rec;else items.push(rec);n++});
+  save();render();if(dlg.open)dlg.close();toast(`${n}곳을 가져왔어요`);
+}
+const json=()=>JSON.stringify(items,null,2);
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,a');if(!t)return;
+  const ds=t.dataset;
+  if(ds.reset!==undefined){F.region='전체';F.sub='전체';F.cat='전체';F.status='all';F.q='';$('q').value='';saveF();render();return}
+  if(ds.c!==undefined&&t.closest('#catChips')){F.cat=ds.c;saveF();render();return}
+  if(ds.s){F.status=ds.s;saveF();render();return}
+  if(ds.open){detail(ds.open);return}
+  if(ds.close!==undefined){dlg.close();return}
+  if(ds.edit){form(ds.edit);return}
+  if(ds.askdel){$('cfm').innerHTML=`<div class="confirm">정말 삭제할까요? 되돌릴 수 없어요.<div class="btns"><button class="btn" data-nodel>취소</button><button class="btn danger" data-del="${esc(ds.askdel)}">삭제</button></div></div>`;return}
+  if(ds.nodel!==undefined){$('cfm').innerHTML='';return}
+  if(ds.del){items=items.filter(x=>x.id!==ds.del);save();dlg.close();render();toast('삭제했어요');return}
+  if(ds.rate){mem.rating=mem.rating===+ds.rate?0:+ds.rate;paintRate();return}
+  if(ds.act==='export'){
+    const d=new Date(),fn=`여행수첩-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;
+    if(!dl&&window.claude&&typeof window.claude.use==='function'){window.claude.use('downloads').then(x=>{dl=x;toast(x?'한 번 더 눌러 저장해 주세요':'여기서는 파일 저장이 안 돼요. 복사하기를 써 주세요')},()=>toast('복사하기를 써 주세요'));return}
+    if(dl){dl.save({filename:fn,data:json()}).then(()=>toast('파일을 저장했어요'),()=>toast('저장이 취소됐어요. 복사하기도 쓸 수 있어요'));return}
+    try{const b=new Blob([json()],{type:'application/json'});const a=document.createElement('a');
+      a.href=URL.createObjectURL(b);a.download=fn;
+      document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('파일을 저장했어요')}catch(err){toast('내보내기가 막혀 있어요. 복사하기를 써 주세요')}
+    return}
+  if(ds.act==='copy'){navigator.clipboard.writeText(json()).then(()=>toast('복사했어요'),()=>{$('pasteBox').innerHTML=`<label>아래 내용을 길게 눌러 복사하세요<textarea readonly rows="8">${esc(json())}</textarea></label>`});return}
+  if(ds.act==='import'){$('fileIn').click();return}
+  if(ds.act==='paste'){$('pasteBox').innerHTML=`<label>JSON 붙여넣기<textarea id="pasteTa" rows="8"></textarea></label><div class="btns"><button class="btn pri" data-act="doPaste">가져오기</button></div>`;return}
+  if(ds.act==='doPaste'){importData($('pasteTa').value);return}
+});
+document.addEventListener('change',e=>{
+  if(e.target.name==='status'&&e.target.form){$('doneBox').hidden=e.target.value!=='done'}
+});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='f')submit(e.target)});
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+$('fileIn').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(importData);e.target.value=''});
+$('q').addEventListener('input',e=>{F.q=e.target.value.trim();render()});
+$('regionSel').addEventListener('change',e=>{F.region=e.target.value;F.sub='전체';F.cat='전체';saveF();render();window.scrollTo({top:0})});
+$('subSel').addEventListener('change',e=>{F.sub=e.target.value;saveF();render()});
+$('sort').addEventListener('change',e=>{F.sort=e.target.value;saveF();render()});
+$('addBtn').addEventListener('click',()=>form(null));
+$('menuBtn').addEventListener('click',menu);
+render();
+}
+</script>
+</body>
+</html>
