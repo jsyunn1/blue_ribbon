@@ -141,19 +141,48 @@ dt{color:var(--mute)}dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 
 <script>
 {
-const KEY='trip-notebook-v1',FKEY='trip-notebook-filters';
+const KEY='trip-notebook-v1',FKEY='trip-notebook-filters',SKEY='trip-notebook-seeds';
 const REGIONS=['서울','부산','대구','인천','광주','대전','울산','세종','경기','강원','충북','충남','전북','전남','경북','경남','제주'];
 const CATS=[{k:'여행지',c:'--c-trip'},{k:'맛집',c:'--c-food'},{k:'카페',c:'--c-cafe'},{k:'숙소',c:'--c-stay'},{k:'체험·놀거리',c:'--c-act'}];
 const catVar=k=>(CATS.find(c=>c.k===k)||CATS[0]).c;
 const SEED=[
  {id:'seed-sihaon',name:'시하온',region:'울산',sub:'울주',cat:'카페',addr:'울산 울주군 상북면 등억천전로 143',menu:'자몽소르베리프레셔, 참라떼, 배차, 베이클(크로와상+베이글)',hours:'평일 11:00~20:00, 주말 10:00~20:00 (라스트오더 19:30)',closed:'연중무휴(하우스웨딩·대관 시 임시휴무, 인스타그램 공지)',parking:'가능(약 70대)',pet:'',kid:'적합',memo:'계절마다 분위기가 바뀌는 대형 베이커리카페, 가족 방문에 좋음',tags:['베이커리카페','가족'],status:'want',rating:0,visited:'',created:2},
- {id:'seed-cafemeok',name:'카페먹',region:'울산',sub:'울주',cat:'카페',addr:'울산 울주군 상북면',menu:'시나몬롤(블루베리크림치즈·애플·오레오·티라미슈, 5,800원~)',hours:'라스트오더 19:30',closed:'',parking:'',pet:'가능',kid:'',memo:'조경수 농장 부지를 바꾼 자연 속 대형 베이커리카페, 뷰가 좋음, 늦게 가면 빵이 소진되니 점심 무렵 방문 추천',tags:['베이커리카페','뷰맛집'],status:'want',rating:0,visited:'',created:1}
+ {id:'seed-cafemeok',name:'카페먹',region:'울산',sub:'울주',cat:'카페',addr:'울산 울주군 상북면',menu:'시나몬롤(블루베리크림치즈·애플·오레오·티라미슈, 5,800원~)',hours:'라스트오더 19:30',closed:'',parking:'',pet:'가능',kid:'',memo:'조경수 농장 부지를 바꾼 자연 속 대형 베이커리카페, 뷰가 좋음, 늦게 가면 빵이 소진되니 점심 무렵 방문 추천',tags:['베이커리카페','뷰맛집'],status:'want',rating:0,visited:'',created:1},
+ {"id":"seed-beanbrothers-seoul","name":"빈브라더스 커피하우스 서울","region":"서울","sub":"마포구","cat":"카페","addr":"","menu":"","hours":"","closed":"","parking":"","pet":"","kid":"","memo":"The World's 100 Best Coffee Shops 2025 아시아 투표 후보(국내 24곳)","tags":["세계100대커피숍","2025아시아후보"],"status":"want","rating":0,"visited":"","created":27},
+ {"id":"seed-beanbrothers-hapjeong","name":"빈브라더스 합정점","region":"서울","sub":"마포구","cat":"카페","addr":"","menu":"","hours":"","closed":"","parking":"","pet":"","kid":"","memo":"The World's 100 Best Coffee Shops 2025 아시아 투표 후보(국내 24곳)","tags":["세계100대커피숍","2025아시아후보"],"status":"want","rating":0,"visited":"","created":26},
+ {"id":"seed-biroso","name":"비로소커피","region":"서울","sub":"마포구","cat":"카페","addr":"","menu":"","hours":"","closed":"","parking":"","pet":"","kid":"","memo":"The World's 100 Best Coffee Shops 2025 아시아 투표 후보(국내 24곳)","tags":["세계100대커피숍","2025아시아후보"],"status":"want","rating":0,"visited":"","created":25},
+ {"id":"seed-brewingceremony","name":"브루잉 세레모니","region":"서울","sub":"성동구","cat":"카페","addr":"","menu":"","hours":"","closed":"","parking":"","pet":"","kid":"","memo":"The World's 100 Best Coffee Shops 2025 아시아 투표 후보(국내 24곳)","tags":["세계100대커피숍","2025아시아후보"],"status":"want","rating":0,"visited":"","created":24},
+ {"id":"seed-centercoffee-seoulstn","name":"센터커피 서울역점","region":"서울","sub":"서울역","cat":"카페","addr":"","menu":"","hours":"","closed":"","parking":"","pet":"","kid":"","memo":"The World's 100 Best Coffee Shops 2025 아시아 투표 후보(국내 24곳)","tags":["세계100대커피숍","2025아시아후보"],"status":"want","rating":0,"visited":"","created":23},
+ {"id":"seed-coffeelibre-yeonnam","name":"커피리브레 연남점","region":"서울","sub":"마포구","cat":"카페","addr":"","menu":"","hours":"","closed":"","parking":"","pet":"","kid":"","memo":"The World's 100 Best Coffee Shops 2025 아시아 투표 후보(국내 24곳)","tags":["세계100대커피숍","2025아시아후보"],"status":"want","rating":0,"visited":"","created":22},
+ {"id":"seed-coffeesuite","name":"커피스위트","region":"서울","sub":"마포구","cat":"카페","addr":"","menu":"","hours":"","closed":"","parking":"","pet":"","kid":"","memo":"The World's 100 Best Coffee Shops 2025 아시아 투표 후보(국내 24곳)","tags":["세계100대커피숍","2025아시아후보"],"status":"want","rating":0,"visited":"","created":21},
+ {"id":"seed-doraeknot","name":"도래노트","region":"서울","sub":"마포구","cat":"카페","addr":"","menu":"","hours":"","closed":"","parking":"","pet":"","kid":"","memo":"The World's 100 Best Coffee Shops 2025 아시아 투표 후보(국내 24곳)","tags":["세계100대커피숍","2025아시아후보"],"status":"want","rating":0,"visited":"","created":20},
+ {"id":"seed-felt","name":"펠트커피","region":"서울","sub":"","cat":"카페","addr":"","menu":"","hours":"","closed":"","parking":"","pet":"","kid":"","memo":"The World's 100 Best Coffee Shops 2025 아시아 투표 후보(국내 24곳) · 원 목록에 지점 미기재(서울 여러 지점)","tags":["세계100대커피숍","2025아시아후보"],"status":"want","rating":0,"visited":"","created":19},
+ {"id":"seed-fritz-seongsan","name":"프릳츠 제주 성산점","region":"제주","sub":"서귀포시","cat":"카페","addr":"","menu":"","hours":"","closed":"","parking":"","pet":"","kid":"","memo":"The World's 100 Best Coffee Shops 2025 아시아 투표 후보(국내 24곳)","tags":["세계100대커피숍","2025아시아후보"],"status":"want","rating":0,"visited":"","created":18},
+ {"id":"seed-fritz-dohwa","name":"프릳츠 도화점","region":"서울","sub":"마포구","cat":"카페","addr":"","menu":"","hours":"","closed":"","parking":"","pet":"","kid":"","memo":"The World's 100 Best Coffee Shops 2025 아시아 투표 후보(국내 24곳)","tags":["세계100대커피숍","2025아시아후보"],"status":"want","rating":0,"visited":"","created":17},
+ {"id":"seed-fritz-wonseo","name":"프릳츠 원서점","region":"서울","sub":"종로구","cat":"카페","addr":"","menu":"","hours":"","closed":"","parking":"","pet":"","kid":"","memo":"The World's 100 Best Coffee Shops 2025 아시아 투표 후보(국내 24곳)","tags":["세계100대커피숍","2025아시아후보"],"status":"want","rating":0,"visited":"","created":16},
+ {"id":"seed-johnsmall","name":"존스몰 로스터리","region":"서울","sub":"마포구","cat":"카페","addr":"","menu":"","hours":"","closed":"","parking":"","pet":"","kid":"","memo":"The World's 100 Best Coffee Shops 2025 아시아 투표 후보(국내 24곳)","tags":["세계100대커피숍","2025아시아후보"],"status":"want","rating":0,"visited":"","created":15},
+ {"id":"seed-clarimento","name":"라운지 클라리멘토","region":"서울","sub":"마포구","cat":"카페","addr":"","menu":"","hours":"","closed":"","parking":"","pet":"","kid":"","memo":"The World's 100 Best Coffee Shops 2025 아시아 투표 후보(국내 24곳)","tags":["세계100대커피숍","2025아시아후보"],"status":"want","rating":0,"visited":"","created":14},
+ {"id":"seed-momos","name":"모모스커피 본점","region":"부산","sub":"금정구","cat":"카페","addr":"","menu":"","hours":"","closed":"","parking":"","pet":"","kid":"","memo":"The World's 100 Best Coffee Shops 2025 아시아 투표 후보(국내 24곳)","tags":["세계100대커피숍","2025아시아후보"],"status":"want","rating":0,"visited":"","created":13},
+ {"id":"seed-monster","name":"몬스터로스터스","region":"경남","sub":"창원시","cat":"카페","addr":"","menu":"","hours":"","closed":"","parking":"","pet":"","kid":"","memo":"The World's 100 Best Coffee Shops 2025 아시아 투표 후보(국내 24곳)","tags":["세계100대커피숍","2025아시아후보"],"status":"want","rating":0,"visited":"","created":12},
+ {"id":"seed-namusairo","name":"나무사이로","region":"서울","sub":"종로구","cat":"카페","addr":"","menu":"","hours":"","closed":"","parking":"","pet":"","kid":"","memo":"The World's 100 Best Coffee Shops 2025 아시아 투표 후보(국내 24곳)","tags":["세계100대커피숍","2025아시아후보"],"status":"want","rating":0,"visited":"","created":11},
+ {"id":"seed-pont","name":"폰트카페","region":"서울","sub":"용산구","cat":"카페","addr":"","menu":"","hours":"","closed":"","parking":"","pet":"","kid":"","memo":"The World's 100 Best Coffee Shops 2025 아시아 투표 후보(국내 24곳)","tags":["세계100대커피숍","2025아시아후보"],"status":"want","rating":0,"visited":"","created":10},
+ {"id":"seed-ruber","name":"루베르 로스터리","region":"서울","sub":"서초구","cat":"카페","addr":"","menu":"","hours":"","closed":"","parking":"","pet":"","kid":"","memo":"The World's 100 Best Coffee Shops 2025 아시아 투표 후보(국내 24곳)","tags":["세계100대커피숍","2025아시아후보"],"status":"want","rating":0,"visited":"","created":9},
+ {"id":"seed-ruli","name":"루리커피","region":"서울","sub":"중구","cat":"카페","addr":"","menu":"","hours":"","closed":"","parking":"","pet":"","kid":"","memo":"The World's 100 Best Coffee Shops 2025 아시아 투표 후보(국내 24곳)","tags":["세계100대커피숍","2025아시아후보"],"status":"want","rating":0,"visited":"","created":8},
+ {"id":"seed-strut","name":"스트럿커피","region":"부산","sub":"부산진구","cat":"카페","addr":"","menu":"","hours":"","closed":"","parking":"","pet":"","kid":"","memo":"The World's 100 Best Coffee Shops 2025 아시아 투표 후보(국내 24곳)","tags":["세계100대커피숍","2025아시아후보"],"status":"want","rating":0,"visited":"","created":7},
+ {"id":"seed-terarosa","name":"테라로사 커피","region":"강원","sub":"강릉","cat":"카페","addr":"","menu":"","hours":"","closed":"","parking":"","pet":"","kid":"","memo":"The World's 100 Best Coffee Shops 2025 아시아 투표 후보(국내 24곳) · 원 목록에 지점 미기재, 본점(강릉) 기준으로 분류","tags":["세계100대커피숍","2025아시아후보"],"status":"want","rating":0,"visited":"","created":6},
+ {"id":"seed-utility","name":"유틸리티 커피 로스터스","region":"서울","sub":"용산구","cat":"카페","addr":"","menu":"","hours":"","closed":"","parking":"","pet":"","kid":"","memo":"The World's 100 Best Coffee Shops 2025 아시아 투표 후보(국내 24곳)","tags":["세계100대커피숍","2025아시아후보"],"status":"want","rating":0,"visited":"","created":5},
+ {"id":"seed-werk","name":"베르크로스터스","region":"부산","sub":"수영구","cat":"카페","addr":"","menu":"","hours":"","closed":"","parking":"","pet":"","kid":"","memo":"The World's 100 Best Coffee Shops 2025 아시아 투표 후보(국내 24곳)","tags":["세계100대커피숍","2025아시아후보"],"status":"want","rating":0,"visited":"","created":4}
 ];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 let items=[],mem={},dl=null;
 try{if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(x=>{dl=x},()=>{})}catch(e){}
-try{const raw=localStorage.getItem(KEY);items=raw?JSON.parse(raw):SEED.slice();if(!raw)localStorage.setItem(KEY,JSON.stringify(items))}catch(e){items=SEED.slice()}
+try{const raw=localStorage.getItem(KEY);items=raw?JSON.parse(raw):SEED.slice();
+  // 기존 사용자에게 새 추천 장소를 한 번만 합침(삭제한 추천은 다시 넣지 않음)
+  let seen=JSON.parse(localStorage.getItem(SKEY)||'null');
+  if(!raw)seen=SEED.map(s=>s.id);else if(!Array.isArray(seen))seen=['seed-sihaon','seed-cafemeok'];
+  SEED.forEach(s=>{if(!seen.includes(s.id)&&!items.some(x=>x.id===s.id))items.push({...s,tags:s.tags.slice()})});
+  localStorage.setItem(KEY,JSON.stringify(items));localStorage.setItem(SKEY,JSON.stringify(SEED.map(s=>s.id)))}catch(e){items=SEED.slice()}
 let F={q:'',region:'전체',sub:'전체',cat:'전체',status:'all',sort:'recent'};
 try{Object.assign(F,JSON.parse(localStorage.getItem(FKEY)||'{}'));F.q=''}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){toast('저장 공간에 쓸 수 없어요')}};
